@@ -6,7 +6,7 @@ import {
 import {
   button, confirmDialog, copyText, count, dateTime, emptyState, h, icon, input, linkButton, runAction, toast, units,
 } from '../ui.js';
-import {productArt} from './products.js';
+import {productArt, productLabel} from './products.js';
 
 function trackForm(ctx) {
   const number = input({id: 'track-number', name: 'order_number', placeholder: 'Wklej numer zamówienia', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Numer zamówienia'});
@@ -129,7 +129,7 @@ export async function orderView(ctx) {
       h('h2', {class: 'card-title'}, 'Produkty'),
       h('ul', {class: 'cart-list'}, order.items.map(item => h('li', {class: 'cart-item'},
         productArt(item.sku, 'product-art-sm'),
-        h('div', {class: 'cart-item-text'}, h('strong', {class: 'product-name'}, item.sku)),
+        h('div', {class: 'cart-item-text'}, productLabel(item.sku, 'strong')),
         h('span', {class: 'item-qty'}, units(item.quantity)))))),
     h('section', {class: 'card card-pad'},
       h('h2', {class: 'card-title flush'}, 'Dostawa'),

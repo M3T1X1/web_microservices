@@ -1,7 +1,8 @@
 import {errorMessage} from '../api.js';
 import {cart, loadProducts, placeOrder, savedRecipient, shortId, totalUnits} from '../domain.js';
 import {busy, count, emptyState, field, h, icon, input, linkButton, quantityPicker, textarea, toast, units} from '../ui.js';
-import {productArt} from './products.js';
+import {productName} from '../catalog.js';
+import {productArt, productLabel} from './products.js';
 
 export async function cartView(ctx) {
   ctx.setTitle('Koszyk');
@@ -29,15 +30,15 @@ export async function cartView(ctx) {
         : item.quantity > stock
           ? h('p', {class: 'cart-note danger-text'}, icon('alert'), `Dostępne tylko ${units(stock)} — zmniejsz ilość.`)
           : h('p', {class: 'cart-note muted'}, `Dostępne: ${units(stock)}`);
-      const picker = quantityPicker({value: item.quantity, max: Math.max(stock, item.quantity), label: `Ilość: ${item.sku}`, onChange: value => {
+      const picker = quantityPicker({value: item.quantity, max: Math.max(stock, item.quantity), label: `Ilość: ${productName(item.sku)}`, onChange: value => {
         cart.set(item.sku, value);
         renderList();
       }});
       return h('li', {class: 'cart-item editable'},
         productArt(item.sku, 'product-art-sm'),
-        h('div', {class: 'cart-item-text'}, h('strong', {class: 'product-name'}, item.sku), note),
+        h('div', {class: 'cart-item-text'}, productLabel(item.sku, 'strong'), note),
         picker.node,
-        h('button', {type: 'button', class: 'icon-btn', 'aria-label': `Usuń ${item.sku} z koszyka`, onclick: () => {
+        h('button', {type: 'button', class: 'icon-btn', 'aria-label': `Usuń ${productName(item.sku)} z koszyka`, onclick: () => {
           cart.set(item.sku, 0);
           renderList();
         }}, icon('trash')));

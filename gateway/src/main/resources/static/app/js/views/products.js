@@ -1,3 +1,4 @@
+import {productName} from '../catalog.js';
 import {cart, compareText, loadProducts} from '../domain.js';
 import {badge, button, emptyState, h, icon, input, linkButton, quantityPicker, units} from '../ui.js';
 
@@ -8,6 +9,13 @@ export function productArt(sku, className = '') {
   return h('div', {class: `product-art art-${hash % 6} ${className}`.trim(), 'aria-hidden': 'true'}, icon('box'));
 }
 
+// Nazwa produktu dla klienta i jego kod SKU jako drobny dopisek.
+export function productLabel(sku, tag = 'h2') {
+  return h('div', {class: 'product-label'},
+    h(tag, {class: 'product-name'}, productName(sku)),
+    h('span', {class: 'product-code', title: sku}, `Kod: ${sku}`));
+}
+
 function productCard(product) {
   const inCart = cart.quantityOf(product.sku);
   const left = product.available - inCart;
@@ -16,7 +24,7 @@ function productCard(product) {
   const rerender = () => node.replaceWith(productCard(product));
   const actions = h('div', {class: 'product-actions'});
   if (left > 0) {
-    picker = quantityPicker({max: left, label: `Ilość: ${product.sku}`});
+    picker = quantityPicker({max: left, label: `Ilość: ${productName(product.sku)}`});
     actions.append(picker.node, button('Do koszyka', {variant: 'primary', onClick: () => {
       cart.add(product.sku, picker.value);
       rerender();
@@ -29,7 +37,7 @@ function productCard(product) {
   node.append(
     productArt(product.sku),
     h('div', {class: 'product-body'},
-      h('h2', {class: 'product-name'}, product.sku),
+      productLabel(product.sku),
       product.available > 0 ? badge(`Dostępne: ${units(product.available)}`, 'success') : badge('Niedostępny', 'muted'),
       inCart > 0 && h('p', {class: 'in-cart'}, icon('check'), `W koszyku: ${units(inCart)}`)),
     actions);
@@ -39,7 +47,7 @@ function productCard(product) {
 export async function productsView(ctx) {
   ctx.setTitle('Produkty');
   const products = [...(await loadProducts()).values()]
-    .sort((a, b) => Number(b.available > 0) - Number(a.available > 0) || compareText(a.sku, b.sku));
+    .sort((a, b) => Number(b.available > 0) - Number(a.available > 0) || compareText(productName(a.sku), productName(b.sku)));
   let query = ctx.query.get('q') || '';
   const grid = h('div', {class: 'products'});
   const search = input({type: 'search', value: query, placeholder: 'Szukaj produktu', 'aria-label': 'Szukaj produktu', autocomplete: 'off', spellcheck: 'false'});
@@ -47,7 +55,7 @@ export async function productsView(ctx) {
   function render() {
     history.replaceState(null, '', query ? `#/?q=${encodeURIComponent(query)}` : '#/');
     const needle = query.toLocaleLowerCase('pl');
-    const visible = products.filter(product => product.sku.toLocaleLowerCase('pl').includes(needle));
+    const visible = products.filter(product => `${productName(product.sku)} ${product.sku}`.toLocaleLowerCase('pl').includes(needle));
     if (!products.length) {
       grid.replaceChildren(emptyState({title: 'Oferta jest jeszcze pusta', text: 'Produkty pojawią się, gdy magazyn przyjmie pierwszą dostawę.'}));
     } else if (!visible.length) {
